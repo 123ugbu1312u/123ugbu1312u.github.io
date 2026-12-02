@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BoatMinecraft的资源库</title>
-<meta name="description" content="BoatMinecraft 的 Minecraft 资源库，下载MC资源。">
+<meta name="description" content="BoatMinecraft 的 Minecraft 资源库，收录 Plain Craft Launcher 2 旧版本下载等资源。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Crect x='16' y='16' width='32' height='32' rx='8' fill='%2338bdf8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&amp;display=swap">
 <style>
@@ -31,7 +31,7 @@ body{
   line-height:1.6;
 }
 /* ===== 背景层 ===== */
-.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
 .bg-grad{
   position:absolute;inset:0;
   background:
@@ -39,31 +39,59 @@ body{
     radial-gradient(40% 35% at 85% 20%, rgba(56,189,248,.12), transparent 70%),
     radial-gradient(45% 40% at 12% 75%, rgba(124,108,240,.14), transparent 70%);
 }
-.orb{
-  position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;
+/* 极光扫光：整块旋转由合成器完成，不重绘 */
+.bg-grad::after{
+  content:"";position:absolute;left:50%;top:50%;
+  width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;
+  background:conic-gradient(from 210deg,
+    rgba(45,125,255,0) 0deg,
+    rgba(45,125,255,.13) 55deg,
+    rgba(56,189,248,.10) 105deg,
+    rgba(124,108,240,0) 165deg,
+    rgba(124,108,240,.09) 250deg,
+    rgba(45,125,255,0) 320deg);
+  animation:sweep 46s linear infinite;
   will-change:transform;
+  transform:translateZ(0);
 }
-.orb-1{width:560px;height:560px;left:-140px;top:-120px;background:radial-gradient(circle at 35% 35%,rgba(45,125,255,.55),rgba(45,125,255,0) 70%);animation:drift1 34s var(--ease) infinite alternate}
-.orb-2{width:520px;height:520px;right:-160px;top:22%;background:radial-gradient(circle at 60% 40%,rgba(56,189,248,.45),rgba(56,189,248,0) 70%);animation:drift2 42s var(--ease) infinite alternate}
-.orb-3{width:600px;height:600px;left:8%;bottom:-240px;background:radial-gradient(circle at 50% 40%,rgba(124,108,240,.42),rgba(124,108,240,0) 70%);animation:drift3 50s var(--ease) infinite alternate}
+@keyframes sweep{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.orb{
+  position:absolute;border-radius:50%;opacity:.5;
+  will-change:transform;
+  transform:translateZ(0);
+}
+.orb-1{width:560px;height:560px;left:-140px;top:-120px;background:radial-gradient(circle at 35% 35%,rgba(45,125,255,.55),rgba(45,125,255,.22) 38%,rgba(45,125,255,0) 72%);animation:drift1 34s var(--ease) infinite alternate}
+.orb-2{width:520px;height:520px;right:-160px;top:22%;background:radial-gradient(circle at 60% 40%,rgba(56,189,248,.45),rgba(56,189,248,.18) 38%,rgba(56,189,248,0) 72%);animation:drift2 42s var(--ease) infinite alternate}
+.orb-3{width:600px;height:600px;left:8%;bottom:-240px;background:radial-gradient(circle at 50% 40%,rgba(124,108,240,.42),rgba(124,108,240,.16) 38%,rgba(124,108,240,0) 72%);animation:drift3 50s var(--ease) infinite alternate}
 @keyframes drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(90px,70px,0) scale(1.12)}}
 @keyframes drift2{from{transform:translate3d(0,0,0) scale(1.05)}to{transform:translate3d(-80px,-60px,0) scale(.92)}}
 @keyframes drift3{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(60px,-90px,0) scale(1.1)}}
 .bg-grid{
-  position:absolute;inset:-2px;
+  position:absolute;inset:-56px;
   background:
     repeating-linear-gradient(0deg, rgba(120,160,255,.05) 0 1px, transparent 1px 56px),
     repeating-linear-gradient(90deg, rgba(120,160,255,.05) 0 1px, transparent 1px 56px);
-  animation:gridMove 60s linear infinite;
-  mask-image:radial-gradient(75% 65% at 50% 40%, #000 30%, transparent 100%);
-  -webkit-mask-image:radial-gradient(75% 65% at 50% 40%, #000 30%, transparent 100%);
+  mask-image:radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 100%);
+  -webkit-mask-image:radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 100%);
+  animation:gridDrift 24s linear infinite;
+  will-change:transform;
+  transform:translateZ(0);
 }
-@keyframes gridMove{from{background-position:0 0,0 0}to{background-position:56px 56px,56px 56px}}
+@keyframes gridDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-56px,-56px,0)}}
+.stars{position:absolute;inset:0}
+.star-layer{
+  position:absolute;inset:0;opacity:.55;
+  animation:twinkle 7s ease-in-out infinite alternate;
+}
+.star-layer:nth-child(2){animation-duration:9.5s;animation-delay:-3s}
+.star-layer:nth-child(3){animation-duration:12s;animation-delay:-6s}
 .star{
-  position:absolute;border-radius:50%;background:#cfe4ff;opacity:0;
-  animation:twinkle var(--d) ease-in-out infinite alternate;
+  position:absolute;border-radius:50%;background:#cfe4ff;opacity:.7;
 }
-@keyframes twinkle{from{opacity:0}to{opacity:.9}}
+@keyframes twinkle{from{opacity:.18}to{opacity:.95}}
+/* 星尘轻微浮动：图层整体位移，纯合成 */
+.stars{animation:starsDrift 26s ease-in-out infinite alternate}
+@keyframes starsDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-4%,0)}}
 /* ===== 主区 ===== */
 .stage{
   position:relative;z-index:1;
@@ -110,7 +138,7 @@ body{
   .stage{gap:40px;padding-bottom:10vh}
 }
 @media (prefers-reduced-motion:reduce){
-  .orb,.bg-grid,.pill-btn{animation:none}
+  .orb,.star-layer,.stars,.bg-grid,.bg-grad::after,.pill-btn{animation:none}
 }
 </style>
 </head>
@@ -128,7 +156,7 @@ body{
 
 <!-- ===== 主区 ===== -->
 <main class="stage">
-  <h1 class="hero-title">BoatMinecraft的资源库</h1>
+  <h1 class="hero-title">BoatMinecraft的Minecraft资源库</h1>
   <div class="actions">
     <a class="pill-btn" href="PCLDownload/">PlainCraftLauncher2旧版本下载</a>
     <a class="pill-btn" href="minigames/">游玩小游戏</a>
@@ -137,10 +165,16 @@ body{
 
 <script>
 (function(){
-  // 粒子星空
+  // 静态星空：只用 3 个图层做整体呼吸，避免几十个粒子各自动画
   var starsWrap = document.getElementById('stars');
-  var count = window.innerWidth < 560 ? 34 : 64;
-  var frag = document.createDocumentFragment();
+  var count = window.innerWidth < 560 ? 30 : 56;
+  var layers = [];
+  for (var l = 0; l < 3; l++) {
+    var layer = document.createElement('div');
+    layer.className = 'star-layer';
+    layers.push(layer);
+  }
+  var frags = [document.createDocumentFragment(), document.createDocumentFragment(), document.createDocumentFragment()];
   for (var i = 0; i < count; i++) {
     var s = document.createElement('span');
     s.className = 'star';
@@ -149,11 +183,13 @@ body{
     s.style.height = size + 'px';
     s.style.left = (Math.random() * 100) + '%';
     s.style.top = (Math.random() * 100) + '%';
-    s.style.setProperty('--d', (Math.random() * 4 + 2).toFixed(2) + 's');
-    s.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
-    frag.appendChild(s);
+    s.style.opacity = (Math.random() * 0.6 + 0.4).toFixed(2);
+    frags[i % 3].appendChild(s);
   }
-  starsWrap.appendChild(frag);
+  for (var k = 0; k < 3; k++) {
+    layers[k].appendChild(frags[k]);
+    starsWrap.appendChild(layers[k]);
+  }
 })();
 </script>
 </body>
