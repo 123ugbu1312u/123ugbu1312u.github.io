@@ -140,6 +140,33 @@ body{
 @media (prefers-reduced-motion:reduce){
   .orb,.star-layer,.stars,.bg-grid,.bg-grad::after,.pill-btn{animation:none}
 }
+/* ===== 低功耗开关 ===== */
+.lite-switch{
+  position:fixed;right:18px;bottom:18px;z-index:9;
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 15px;border-radius:999px;
+  background:rgba(19,30,55,.85);
+  border:1px solid rgba(120,160,255,.22);
+  color:var(--text-2);
+  font-family:inherit;font-size:.78rem;font-weight:600;letter-spacing:.2px;
+  cursor:pointer;user-select:none;
+  transition:color .25s var(--ease),border-color .25s var(--ease),transform .25s var(--ease);
+}
+.lite-switch:hover{color:#dbe8ff;border-color:rgba(120,160,255,.5);transform:translateY(-2px)}
+.lite-switch:active{transform:translateY(0)}
+.lite-switch .dot{
+  width:8px;height:8px;border-radius:50%;background:#4ade80;
+  box-shadow:0 0 9px rgba(74,222,128,.75);
+  transition:background .25s var(--ease),box-shadow .25s var(--ease);
+}
+.lite .lite-switch .dot{background:#fbbf24;box-shadow:0 0 9px rgba(251,191,36,.75)}
+/* 低功耗：停掉所有循环动画，保留静态渐变外观 */
+.lite .orb,
+.lite .bg-grid,
+.lite .stars,
+.lite .star-layer,
+.lite .bg-grad::after{animation:none!important}
+.lite .stars{opacity:.5}
 </style>
 </head>
 <body>
@@ -161,6 +188,9 @@ body{
     <a class="pill-btn" href="PCLDownload/">PlainCraftLauncher2旧版本下载</a>
     <a class="pill-btn" href="minigames/">游玩小游戏</a>
   </div>
+  <button class="lite-switch" id="liteSwitch" type="button" aria-pressed="false">
+    <span class="dot"></span><span id="liteLabel">低功耗模式</span>
+  </button>
 </main>
 
 <script>
@@ -190,6 +220,24 @@ body{
     layers[k].appendChild(frags[k]);
     starsWrap.appendChild(layers[k]);
   }
+
+  // 低功耗开关：记住选择
+  var sw = document.getElementById('liteSwitch');
+  var label = document.getElementById('liteLabel');
+  var KEY = 'bm-lite';
+  function applyLite(on){
+    document.documentElement.classList.toggle('lite', on);
+    sw.setAttribute('aria-pressed', on ? 'true' : 'false');
+    label.textContent = on ? '低功耗：开' : '低功耗模式';
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e){}
+  applyLite(saved === '1');
+  sw.addEventListener('click', function(){
+    var on = !document.documentElement.classList.contains('lite');
+    applyLite(on);
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch(e){}
+  });
 })();
 </script>
 </body>
